@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Part Bench</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M6 26 L16 4 L26 26 Z' fill='none' stroke='%232550C0' stroke-width='3' stroke-linejoin='round'/></svg>" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div class="app">
+      <main class="viewport" id="viewport" aria-label="3D preview">
+        <div class="titleblock" aria-live="polite">
+          <div class="tb-cell tb-part"><span class="tb-label">Part</span><span id="tb-part">…</span></div>
+          <div class="tb-cell"><span class="tb-label">Size (mm)</span><span id="tb-size">—</span></div>
+          <div class="tb-cell"><span class="tb-label">Rebuild</span><span id="tb-time">Loading kernel</span></div>
+        </div>
+        <button class="frame-btn" id="frame" type="button" title="Fit the part in view">Fit view</button>
+        <p class="error" id="error" role="alert" hidden></p>
+      </main>
+
+      <aside class="panel">
+        <header class="panel-head">
+          <label class="model-pick">
+            <span class="visually-hidden">Part</span>
+            <select id="model"></select>
+          </label>
+          <p id="description" class="description"></p>
+        </header>
+
+        <form id="params" class="params" autocomplete="off"></form>
+
+        <footer class="actions">
+          <button type="button" class="primary" id="dl-step">Download STEP</button>
+          <button type="button" id="dl-stl">Download STL</button>
+          <button type="button" class="quiet" id="copy-link">Copy link</button>
+          <button type="button" class="quiet" id="reset">Reset</button>
+          <p class="note" id="note" aria-live="polite"></p>
+        </footer>
+      </aside>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
