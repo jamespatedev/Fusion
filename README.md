@@ -2,7 +2,7 @@
 
 Parametric parts in the browser. Each part is a small JavaScript file; the app turns its parameters into sliders, previews the solid live, and exports STEP (for Fusion) or STL (for the slicer). Geometry is real B-rep CAD from OpenCascade via [replicad](https://replicad.xyz), running in a Web Worker.
 
-Live at fusion.jamespate.net.
+Runs internally at https://fusion.jamespate.net (home LAN and WireGuard VPN only).
 
 ## Run locally
 
@@ -38,6 +38,10 @@ npm run build    # static site in dist/
 3. Run `npm run check`.
 
 `build(params)` returns one replicad solid, or an array of solids. Arrays preview without boolean operations (fast) and are fused into a single body on export.
+
+## Deploy
+
+Pushing to `main` runs `.github/workflows/image.yml`: it validates every model, builds the site into an nginx image and publishes `ghcr.io/jamesfpate/fusion:<sha>` and `:latest`. The homelab `fusion` stack (`jamesfpate/homelab`, `stacks/fusion.yaml`) runs a pinned `<sha>` tag behind Traefik's LAN allowlist; bump `FUSION_TAG` there to roll out, and Komodo redeploys within ~5 minutes.
 
 ## Notes
 

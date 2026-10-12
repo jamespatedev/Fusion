@@ -2,20 +2,11 @@
   "name": "part-bench",
   "version": "1.0.0",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
     "check": "node scripts/check.mjs",
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview"
   },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/jamesfpate/fusion.git"
-  },
-  "bugs": {
-    "url": "https://github.com/jamesfpate/fusion/issues"
-  },
-  "homepage": "https://github.com/jamesfpate/fusion#readme",
   "dependencies": {
     "replicad": "^1.1.0",
     "replicad-opencascadejs": "^1.1.0",
@@ -25,5 +16,5 @@
     "vite": "^8.3.4"
   },
   "type": "module",
-  "private": "true"
+  "private": true
 }
