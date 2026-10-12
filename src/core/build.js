@@ -11,15 +11,18 @@ export function buildParts(model, params) {
 }
 
 // Preview mesh: all parts merged into one indexed mesh plus edge line segments.
-export function meshParts(parts, { tolerance = 0.05, angularTolerance = 10 } = {}) {
+export function meshParts(parts, { angularTolerance = 10, edges: withEdges = true } = {}) {
   let vertices = [], normals = [], triangles = [], edges = [];
   for (const part of parts) {
+    // Chordal tolerance scales with part size: fine on small parts, fewer triangles on big smooth ones.
+    const bb = part.boundingBox;
+    const tolerance = Math.max(0.05, Math.hypot(bb.width, bb.height, bb.depth) / 3000);
     const m = part.mesh({ tolerance, angularTolerance });
     const offset = vertices.length / 3;
     vertices = vertices.concat(m.vertices);
     normals = normals.concat(m.normals);
     for (const i of m.triangles) triangles.push(i + offset);
-    edges = edges.concat(part.meshEdges({ tolerance, angularTolerance }).lines);
+    if (withEdges) edges = edges.concat(part.meshEdges({ tolerance, angularTolerance }).lines);
   }
   return {
     vertices: new Float32Array(vertices),

@@ -48,8 +48,9 @@ function model(id) {
 
 function doBuild({ modelId, params, seq }) {
   const t0 = performance.now();
-  const parts = buildParts(model(modelId), params);
-  const mesh = meshParts(parts);
+  const m = model(modelId);
+  const parts = buildParts(m, params);
+  const mesh = meshParts(parts, { edges: m.previewEdges !== false });
   parts.forEach((p) => p.delete?.());
   const ms = Math.round(performance.now() - t0);
   postMessage({ type: "mesh", seq, ms, mesh }, [

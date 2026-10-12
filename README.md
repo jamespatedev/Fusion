@@ -38,6 +38,8 @@ npm run build    # static site in dist/
 2. Add it to `src/models/index.js`.
 3. Run `npm run check`.
 
+Optional: `previewEdges: false` hides edge lines in the preview (useful for smooth, spline-heavy surfaces).
+
 `build(params)` returns one replicad solid, or an array of solids. Arrays preview without boolean operations (fast) and are fused into a single body on export.
 
 ## Deploy
