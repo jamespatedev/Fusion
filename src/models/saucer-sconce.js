@@ -1,8 +1,9 @@
-import { draw } from "replicad";
+import { draw, drawRectangle } from "replicad";
 
 // Wall sconce shade in the spirit of WOOJ's Helios: a wide revolved "saucer" that
 // slips over a round wall puck, peaks in diameter near the wall, and sweeps forward
-// to a front opening where an opal globe sits. Z points out of the wall.
+// to a front opening. A printed diffuser dome (standing in for the glass globe) sits on the
+// puck face and pokes out through the opening. Z points out of the wall.
 //
 // The crosshatch comes from the print, not the geometry: slice the solid wall with
 // 0 perimeters, 0 top/bottom layers and sparse grid infill, so only the lattice prints.
@@ -12,7 +13,7 @@ export default {
   updated: "2026-10-12",
   previewEdges: false, // spline seams on a smooth revolve just draw as noise
   description:
-    "Revolved wall-sconce shade that slips over a round wall puck, with a front opening for a globe. For the crosshatch, slice it with 0 walls, 0 top/bottom layers and 15–25% grid infill.",
+    "Mesh shade that slips over a round wall puck, plus a solid diffuser dome. Slice the shade with 0 walls, 0 top/bottom layers and 15–25% grid infill; print the diffuser in white PETG, flange down.",
   params: [
     { key: "diameter", label: "Diameter", group: "Shape", min: 120, max: 400, step: 1, default: 250, unit: "mm" },
     { key: "depth", label: "Depth from wall", group: "Shape", min: 30, max: 160, step: 1, default: 75, unit: "mm",
@@ -28,6 +29,18 @@ export default {
     { key: "puckDia", label: "Wall puck diameter", group: "Mount", min: 40, max: 200, step: 0.5, default: 110, unit: "mm" },
     { key: "collarHeight", label: "Collar length", group: "Mount", min: 4, max: 40, step: 0.5, default: 12, unit: "mm" },
     { key: "clearance", label: "Fit clearance", group: "Mount", min: 0, max: 2, step: 0.1, default: 0.4, unit: "mm" },
+
+    { key: "diffuser", label: "Include diffuser", group: "Diffuser", type: "boolean", default: true },
+    { key: "puckDepth", label: "Puck depth", group: "Diffuser", min: 10, max: 80, step: 0.5, default: 30, unit: "mm",
+      hint: "How far the puck's front face stands off the wall. The diffuser sits on it." },
+    { key: "globeDia", label: "Diffuser diameter", group: "Diffuser", min: 40, max: 240, step: 1, default: 118, unit: "mm",
+      hint: "Must clear the front opening so the shade can slide on over it." },
+    { key: "protrude", label: "Sticks out past shade", group: "Diffuser", min: 0, max: 80, step: 1, default: 28, unit: "mm" },
+    { key: "domeRound", label: "Dome roundness", group: "Diffuser", min: 0, max: 1, step: 0.05, default: 0.7,
+      hint: "Lower is pointier and prints with less overhang at the top." },
+    { key: "globeWall", label: "Diffuser wall", group: "Diffuser", min: 0.8, max: 4, step: 0.1, default: 1.6, unit: "mm" },
+    { key: "socketHole", label: "Socket hole", group: "Diffuser", min: 6, max: 50, step: 0.5, default: 10.5, unit: "mm",
+      hint: "Clearance for the lamp socket's mounting thread (10.5 mm fits an M10 nipple)." },
 
     { key: "showMesh", label: "Show crosshatch", group: "Print preview", type: "boolean", default: true, previewOnly: true,
       hint: "Preview only. The exported file is the solid; the slicer makes the mesh." },
@@ -95,6 +108,43 @@ export default {
     pen = pen.smoothSplineTo([rC - h, p.collarHeight], { endTangent: [0, -1] }).lineTo([rC - h, 0]);
     const section = pen.close(); // flat back edge sits on the wall (and the print bed)
 
-    return section.sketchOnPlane("XZ").revolve([0, 0, 1]);
+    const shade = section.sketchOnPlane("XZ").revolve([0, 0, 1]);
+    if (!p.diffuser) return shade;
+
+    return {
+      bodies: [
+        { id: "shade", name: "Shade", shape: shade },
+        { id: "diffuser", name: "Diffuser", shape: diffuser(p, { H, rO, t }), pattern: false },
+      ],
+    };
   },
 };
+
+// Dome that sits on the puck face (z = puckDepth), rises as a short cylinder, then rounds over to
+// an apex `protrude` mm past the shade's front opening. Closed back with a hole for the socket.
+function diffuser(p, { H, rO, t }) {
+  const rb = p.globeDia / 2;
+  const w = p.globeWall;
+  const z0 = p.puckDepth;
+  const zTop = H + p.protrude;
+  if (rb > rO - t / 2 - 1) throw new Error("The diffuser is too wide to pass through the front opening.");
+  if (zTop - z0 < rb * 0.3 + 5) throw new Error("The diffuser is too short. Reduce puck depth or let it stick out further.");
+  if (p.socketHole / 2 > rb - w - 2) throw new Error("The socket hole is wider than the diffuser.");
+
+  // Cap height: a full hemisphere at roundness 1, shallower below; the rest is a straight cylinder.
+  const capH = Math.min(zTop - z0 - 2, rb * (0.45 + 0.55 * p.domeRound));
+  const k = 0.552 * (0.6 + 0.4 * p.domeRound); // Bézier circle constant, eased for pointier domes
+
+  const solid = (r, zb, zt) => {
+    const zc = Math.max(zb + 0.5, zt - capH); // where the cylinder ends and the cap begins
+    return draw([0, zb])
+      .lineTo([r, zb])
+      .lineTo([r, zc])
+      .cubicBezierCurveTo([0, zt], [r, zc + (zt - zc) * k], [r * k * (0.4 + 0.6 * p.domeRound), zt])
+      .close();
+  };
+  const outer = solid(rb, z0, zTop);
+  const inner = solid(rb - w, z0 + w, zTop - w);
+  const hole = drawRectangle(p.socketHole / 2, w + 2).translate(p.socketHole / 4, z0 + w / 2);
+  return outer.cut(inner).cut(hole).sketchOnPlane("XZ").revolve([0, 0, 1]);
+}

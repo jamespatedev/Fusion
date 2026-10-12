@@ -4,7 +4,7 @@ import opencascade from "replicad-opencascadejs";
 import wasmUrl from "replicad-opencascadejs/wasm?url";
 import { setOC } from "replicad";
 import { models } from "./models/index.js";
-import { buildParts, meshParts, fuseParts, exportBlob } from "./core/build.js";
+import { buildBodies, meshBodies, exportFile } from "./core/build.js";
 
 const ready = opencascade({ locateFile: () => wasmUrl }).then((oc) => {
   setOC(oc);
@@ -49,18 +49,16 @@ function model(id) {
 function doBuild({ modelId, params, seq }) {
   const t0 = performance.now();
   const m = model(modelId);
-  const parts = buildParts(m, params);
-  const mesh = meshParts(parts, { edges: m.previewEdges !== false });
-  parts.forEach((p) => p.delete?.());
+  const bodies = buildBodies(m, params);
+  const mesh = meshBodies(bodies, { edges: m.previewEdges !== false });
+  bodies.forEach((b) => b.parts.forEach((p) => p.delete?.()));
   const ms = Math.round(performance.now() - t0);
   postMessage({ type: "mesh", seq, ms, mesh }, [
     mesh.vertices.buffer, mesh.normals.buffer, mesh.triangles.buffer, mesh.edges.buffer,
   ]);
 }
 
-function doExport({ modelId, params, format, seq }) {
-  const { shape, fused } = fuseParts(buildParts(model(modelId), params));
-  const blob = exportBlob(shape, format);
-  shape.delete?.();
-  postMessage({ type: "file", seq, format, fused, blob });
+function doExport({ modelId, params, format, bodyId, seq }) {
+  const { blob, fused, bodyId: exported } = exportFile(buildBodies(model(modelId), params), format, bodyId);
+  postMessage({ type: "file", seq, format, fused, bodyId: exported, blob });
 }

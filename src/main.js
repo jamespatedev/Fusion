@@ -147,7 +147,7 @@ function requestBuild() {
 }
 
 const pendingExports = new Map();
-function requestExport(format, button) {
+function requestExport(format, button, bodyId) {
   const s = ++seq;
   const label = button.textContent;
   button.disabled = true;
@@ -156,7 +156,7 @@ function requestExport(format, button) {
     button.disabled = false;
     button.textContent = label;
   });
-  worker.postMessage({ type: "export", modelId: model.id, params, format, seq: s });
+  worker.postMessage({ type: "export", modelId: model.id, params, format, bodyId, seq: s });
 }
 
 worker.onmessage = ({ data }) => {
@@ -164,6 +164,7 @@ worker.onmessage = ({ data }) => {
     if (data.seq < shownSeq) return;
     shownSeq = data.seq;
     const box = viewer.setMesh(data.mesh);
+    renderStlButtons(data.mesh.groups);
     if (needsFrame) viewer.frame(), (needsFrame = false);
     const size = [box.max.x - box.min.x, box.max.y - box.min.y, box.max.z - box.min.z]
       .map((v) => (Math.round(v * 10) / 10).toString());
@@ -176,7 +177,8 @@ worker.onmessage = ({ data }) => {
   } else if (data.type === "file") {
     pendingExports.get(data.seq)?.();
     pendingExports.delete(data.seq);
-    const name = `${model.id}${isCustom() ? "-" + hashParams() : ""}.${data.format}`;
+    const body = data.format === "stl" && stlBodies.length > 1 ? `-${data.bodyId}` : "";
+    const name = `${model.id}${body}${isCustom() ? "-" + hashParams() : ""}.${data.format}`;
     const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(data.blob), download: name });
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 10000);
@@ -199,6 +201,26 @@ worker.onerror = (e) => {
   $("error").textContent = `The CAD engine failed to start: ${e.message || "unknown error"}. Reload the page.`;
   $("error").hidden = false;
 };
+
+// One STL button per body: multi-body designs print each piece separately.
+let stlBodies = [];
+function renderStlButtons(groups) {
+  const ids = groups.map((g) => g.id);
+  if (ids.join() === stlBodies.join()) return;
+  stlBodies = ids;
+  $("dl-step").style.gridColumn = groups.length > 1 ? "1 / -1" : "";
+  const wrap = $("stl-group");
+  wrap.replaceChildren(
+    ...groups.map((g) => {
+      const b = Object.assign(document.createElement("button"), {
+        type: "button",
+        textContent: groups.length > 1 ? `STL: ${g.name}` : "Download STL",
+      });
+      b.addEventListener("click", () => requestExport("stl", b, g.id));
+      return b;
+    })
+  );
+}
 
 function hashParams() {
   let h = 0;
@@ -234,7 +256,6 @@ $("model").addEventListener("change", (e) => {
 window.addEventListener("hashchange", load);
 
 $("dl-step").addEventListener("click", (e) => requestExport("step", e.currentTarget));
-$("dl-stl").addEventListener("click", (e) => requestExport("stl", e.currentTarget));
 $("frame").addEventListener("click", () => viewer.frame());
 $("reset").addEventListener("click", () => {
   history.replaceState(null, "", `#${model.id}`);

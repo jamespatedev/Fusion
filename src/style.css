@@ -8,6 +8,7 @@
   --accent-ink: #ffffff;
   --model: #f2efe8;
   --model-edge: #2b3036;
+  --model-plain: #fff1d6; /* solid diffuser bodies, warm like a lit globe */
   --grid: #8f9791;
   --danger: #a3261b;
   --panel-w: 340px;
@@ -24,6 +25,7 @@
     --accent-ink: #0f1a33;
     --model: #cfcac0;
     --model-edge: #15181b;
+    --model-plain: #f3dfb8;
     --grid: #4a5257;
     --danger: #f08a7e;
     color-scheme: dark;
@@ -238,6 +240,7 @@ input[type="range"]::-moz-range-thumb {
   font-weight: 500;
   cursor: pointer;
 }
+.actions .stl-group { display: contents; }
 .actions button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .actions button.quiet { border-color: transparent; color: var(--ink-soft); padding: 4px; }
 .actions button.quiet:hover { color: var(--ink); }

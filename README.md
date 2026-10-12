@@ -42,6 +42,8 @@ Optional: `previewEdges: false` hides edge lines in the preview (useful for smoo
 
 `build(params)` returns one replicad solid, or an array of solids. Arrays preview without boolean operations (fast) and are fused into a single body on export.
 
+For designs with pieces that print separately, return `{ bodies: [{ id, name, shape, pattern? }] }`. STEP export contains every body (separate bodies in Fusion); the UI shows one STL button per body. `pattern: false` keeps a body solid in the print-pattern preview.
+
 ## Deploy
 
 Pushing to `main` runs `.github/workflows/image.yml`: it validates every model, builds the site into an nginx image and publishes `ghcr.io/jamesfpate/fusion:<sha>` and `:latest`. The homelab `fusion` stack (`jamesfpate/homelab`, `stacks/fusion.yaml`) runs a pinned `<sha>` tag behind Traefik's LAN allowlist; bump the image tag there to roll out, and Komodo redeploys within ~5 minutes.

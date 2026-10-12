@@ -52,6 +52,12 @@ export function createViewer(container) {
         }`);
   };
 
+  // Bodies kept out of the print pattern (e.g. a solid diffuser) get a plain, softly lit material.
+  const plainMat = new THREE.MeshStandardMaterial({
+    roughness: 0.4, metalness: 0, side: THREE.DoubleSide,
+    polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
+  });
+
   const edgeMat = new THREE.LineBasicMaterial({ transparent: true, opacity: 0.85 });
 
   let grid = null;
@@ -60,13 +66,16 @@ export function createViewer(container) {
     const c = getComputedStyle(document.documentElement);
     const v = (n) => new THREE.Color(c.getPropertyValue(n).trim());
     bodyMat.color = v("--model");
+    plainMat.color = v("--model-plain");
+    plainMat.emissive = v("--model-plain");
+    plainMat.emissiveIntensity = 0.55; // reads as a lit diffuser behind the lattice
     edgeMat.color = v("--model-edge");
     if (grid) {
       grid.material.color = v("--grid");
     }
   }
 
-  const body = new THREE.Mesh(new THREE.BufferGeometry(), bodyMat);
+  const body = new THREE.Mesh(new THREE.BufferGeometry(), [bodyMat, plainMat]);
   const edges = new THREE.LineSegments(new THREE.BufferGeometry(), edgeMat);
   scene.add(body, edges);
 
@@ -82,11 +91,13 @@ export function createViewer(container) {
     applyTheme();
   }
 
-  function setMesh({ vertices, normals, triangles, edges: lines }) {
+  function setMesh({ vertices, normals, triangles, edges: lines, groups }) {
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.BufferAttribute(vertices, 3));
     g.setAttribute("normal", new THREE.BufferAttribute(normals, 3));
     g.setIndex(new THREE.BufferAttribute(triangles, 1));
+    // groups are index ranges (3 per triangle), as three.js expects.
+    for (const gr of groups) g.addGroup(gr.start, gr.count, gr.pattern ? 0 : 1);
     g.computeBoundingBox();
     body.geometry.dispose();
     body.geometry = g;
