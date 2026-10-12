@@ -7,6 +7,6 @@ Static Vite site: parametric CAD models (replicad + OpenCascade WASM) with a liv
 - After any model change, run `npm run check`. It must print `fused=true, solids=1, valid=true` for every model. Report the preview build+mesh time; aim for under ~1 s at defaults so sliders feel live.
 - Avoid booleans in the preview path when you can: sew faces with `makeSolid`, combine 2D drawings before one extrude, or return an array of parts (fused only at export).
 - replicad angles are degrees. `drawPolysides` puts a vertex at 0°.
-- The OpenCascade WASM is ~23 MB; Cloudflare's per-file limit is 25 MiB, so don't swap in a larger build without checking.
+- The OpenCascade WASM is ~23 MB (7 MB gzipped); nginx serves it with a long immutable cache, so only the first load is slow.
 - To check the UI, `npm run build && npx vite preview`, then screenshot with Playwright (Chromium at /opt/pw-browsers in Claude's workspace; launch with `--use-angle=swiftshader --enable-unsafe-swiftshader`).
 - Release: push to `main` → GitHub Actions publishes `ghcr.io/jamesfpate/fusion:<sha>` → wait for the run to finish → bump the tag in `jamesfpate/homelab` `stacks/fusion.yaml` and push; Komodo's "Deploy on push" redeploys within ~5 min. Don't publish it anywhere public (no Cloudflare Pages/Tunnel).
