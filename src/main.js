@@ -221,8 +221,6 @@ function load() {
 }
 
 for (const m of models) $("model").append(new Option(m.name, m.id));
-$("model").hidden = false;
-$("model").disabled = models.length < 2;
 $("model").addEventListener("change", (e) => {
   location.hash = e.target.value;
 });

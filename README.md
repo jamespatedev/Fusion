@@ -23,6 +23,7 @@ npm run build    # static site in dist/
    export default {
      id: "bracket",
      name: "Shelf bracket",
+     updated: "2026-10-12", // the picker lists designs newest first
      description: "One sentence on what it is and how to print or use it.",
      params: [
        { key: "width", label: "Width", group: "Size", min: 10, max: 200, step: 1, default: 60, unit: "mm" },

@@ -3,6 +3,7 @@ import { drawPolysides, drawCircle, drawRectangle, makeSolid } from "replicad";
 export default {
   id: "lampshade",
   name: "Twisted lampshade",
+  updated: "2026-10-12",
   description:
     "Faceted pendant shade with a twist and bulge, and a spider/uno fitter ring at the top. Print it upside down.",
   params: [

@@ -263,4 +263,3 @@ input[type="range"]::-moz-range-thumb {
   .frame-btn { top: 10px; right: 10px; }
 }
 
-.model-pick select:disabled { opacity: 1; cursor: default; background-image: none; color: var(--ink); }
