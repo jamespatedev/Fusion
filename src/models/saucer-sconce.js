@@ -28,7 +28,16 @@ export default {
     { key: "puckDia", label: "Wall puck diameter", group: "Mount", min: 40, max: 200, step: 0.5, default: 110, unit: "mm" },
     { key: "collarHeight", label: "Collar length", group: "Mount", min: 4, max: 40, step: 0.5, default: 12, unit: "mm" },
     { key: "clearance", label: "Fit clearance", group: "Mount", min: 0, max: 2, step: 0.1, default: 0.4, unit: "mm" },
+
+    { key: "showMesh", label: "Show crosshatch", group: "Print preview", type: "boolean", default: true, previewOnly: true,
+      hint: "Preview only. The exported file is the solid; the slicer makes the mesh." },
+    { key: "meshSpacing", label: "Line spacing", group: "Print preview", min: 1.5, max: 15, step: 0.1, default: 4.5, unit: "mm",
+      previewOnly: true, hint: "Grid infill spacing is about 2 × line width ÷ density (0.45 mm at 20% ≈ 4.5 mm)." },
+    { key: "meshLine", label: "Line width", group: "Print preview", min: 0.3, max: 1.2, step: 0.05, default: 0.45, unit: "mm",
+      previewOnly: true },
   ],
+
+  previewPattern: (p) => (p.showMesh ? { spacing: p.meshSpacing, width: p.meshLine } : null),
 
   build(p) {
     const t = p.wall;

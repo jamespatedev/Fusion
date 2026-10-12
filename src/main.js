@@ -124,7 +124,13 @@ function set(key, value) {
   const def = model.params.find((d) => d.key === key);
   document.querySelector(`.param[data-key="${key}"]`)?.classList.toggle("changed", value !== def.default);
   writeHash();
-  requestBuild();
+  // Preview-only settings (like the print pattern) don't change geometry, so skip the rebuild.
+  if (def.previewOnly) applyPattern();
+  else requestBuild();
+}
+
+function applyPattern() {
+  viewer.setPattern(model.previewPattern ? model.previewPattern(params) : null);
 }
 
 // ---- Worker round trips ----
@@ -215,6 +221,7 @@ function load() {
   params = p;
   $("model").value = m.id;
   renderForm();
+  applyPattern();
   if (switched) needsFrame = true;
   writeHash();
   requestBuild();

@@ -28,9 +28,34 @@ export function createViewer(container) {
     roughness: 0.62, metalness: 0, side: THREE.DoubleSide,
     polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
   });
+  // Print-pattern preview: grid infill is straight lines at ±45° in XY, extruded up through the
+  // layers, so cutting holes by world XY matches what a 0-wall, grid-infill print looks like.
+  const pattern = { uOn: { value: 0 }, uSpacing: { value: 5 }, uWidth: { value: 0.5 } };
+  bodyMat.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, pattern);
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", "#include <common>\nvarying vec3 vWorldPos;")
+      .replace("#include <project_vertex>", "#include <project_vertex>\nvWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;");
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", "#include <common>\nuniform float uOn, uSpacing, uWidth;\nvarying vec3 vWorldPos;")
+      .replace("#include <clipping_planes_fragment>", `#include <clipping_planes_fragment>
+        if (uOn > 0.5) {
+          float u = (vWorldPos.x + vWorldPos.y) * 0.70710678 / uSpacing;
+          float v = (vWorldPos.x - vWorldPos.y) * 0.70710678 / uSpacing;
+          float w = 0.5 * uWidth / uSpacing;
+          // Keep lines at least ~1 px wide so the lattice reads as a mesh instead of sparkling at distance.
+          float wu = max(w, 0.7 * fwidth(u));
+          float wv = max(w, 0.7 * fwidth(v));
+          float du = abs(fract(u + 0.5) - 0.5); // distance to the nearest line, in spacings
+          float dv = abs(fract(v + 0.5) - 0.5);
+          if (du > wu && dv > wv) discard;
+        }`);
+  };
+
   const edgeMat = new THREE.LineBasicMaterial({ transparent: true, opacity: 0.85 });
 
   let grid = null;
+  let gridOpacity = 0.5;
   function applyTheme() {
     const c = getComputedStyle(document.documentElement);
     const v = (n) => new THREE.Color(c.getPropertyValue(n).trim());
@@ -52,7 +77,7 @@ export function createViewer(container) {
     grid = new THREE.GridHelper(extent, extent / step);
     grid.rotation.x = Math.PI / 2;
     grid.material.transparent = true;
-    grid.material.opacity = 0.5;
+    grid.material.opacity = gridOpacity;
     scene.add(grid);
     applyTheme();
   }
@@ -108,5 +133,16 @@ export function createViewer(container) {
     renderer.render(scene, camera);
   });
 
-  return { setMesh, frame, applyTheme };
+  // pattern: { spacing, width } in mm, or null for a plain solid.
+  function setPattern(p) {
+    pattern.uOn.value = p ? 1 : 0;
+    gridOpacity = p ? 0.18 : 0.5; // the floor grid competes with the lattice
+    if (grid) grid.material.opacity = gridOpacity;
+    if (p) {
+      pattern.uSpacing.value = Math.max(0.5, p.spacing);
+      pattern.uWidth.value = Math.min(p.width, p.spacing * 0.9);
+    }
+  }
+
+  return { setMesh, frame, applyTheme, setPattern };
 }
