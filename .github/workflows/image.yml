@@ -1,7 +1,7 @@
 name: Image
 
 # On every push to main: validate all models, build the site, and publish
-# ghcr.io/jamesfpate/fusion:<sha> and :latest for the homelab to pull.
+# ghcr.io/jamespatedev/fusion:<sha> and :latest for the homelab to pull.
 on:
   push:
     branches: [main]
@@ -28,7 +28,7 @@ jobs:
           push: true
           platforms: linux/amd64
           tags: |
-            ghcr.io/jamesfpate/fusion:latest
-            ghcr.io/jamesfpate/fusion:${{ github.sha }}
+            ghcr.io/jamespatedev/fusion:latest
+            ghcr.io/jamespatedev/fusion:${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max

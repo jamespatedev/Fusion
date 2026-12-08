@@ -46,7 +46,7 @@ For designs with pieces that print separately, return `{ bodies: [{ id, name, sh
 
 ## Deploy
 
-Pushing to `main` runs `.github/workflows/image.yml`: it validates every model, builds the site into an nginx image and publishes `ghcr.io/jamesfpate/fusion:<sha>` and `:latest`. The homelab `fusion` stack (`jamesfpate/homelab`, `stacks/fusion.yaml`) runs a pinned `<sha>` tag behind Traefik's LAN allowlist; bump the image tag there to roll out, and Komodo redeploys within ~5 minutes.
+Pushing to `main` runs `.github/workflows/image.yml`: it validates every model, builds the site into an nginx image and publishes `ghcr.io/jamespatedev/fusion:<sha>` and `:latest`. The homelab `fusion` stack (`jamespatedev/homelab`, `stacks/fusion.yaml`) runs a pinned `<sha>` tag behind Traefik's LAN allowlist; bump the image tag there to roll out, and Komodo redeploys within ~5 minutes.
 
 ## Notes
 

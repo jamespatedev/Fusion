@@ -1,5 +1,6 @@
 {
   "name": "part-bench",
+  "license": "MIT",
   "version": "1.0.0",
   "scripts": {
     "check": "node scripts/check.mjs",
